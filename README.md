@@ -20,6 +20,18 @@ The demo queues a code change, an integration test task and a documentation upda
 
 The demo simulates completion immediately. In your app, the worker must report completion and your integration must wake the driver again.
 
+## Ignore a late completion from yesterday’s job
+
+A script that starts the next job on any “done” message can move the queue forward too soon if a delayed message arrives from an earlier run.
+
+**Worked example** — Queue a thumbnail export followed by a gallery rebuild. Launch the first with task ID `export-2`. Deliver a completion for `export-1` by mistake. The completion call should return `null`. Ask the driver for the next action and expect `wait`. Now complete `export-2` and check that the gallery rebuild becomes available to launch.
+
+**What you gain** — The old message cannot clear the active job. Inspect the in-flight ID before and after the matching completion to confirm the sequence.
+
+**When to keep it simple** — A simple script is enough for two synchronous commands. Your own worker must perform the export and verify that it succeeded.
+
+[Compare related tools](../../../genesis-suite/blob/codex/initial-release/TOOLS.md) · [Test against your current workflow](../../../genesis-suite/blob/codex/initial-release/WORKFLOWS.md)
+
 <details>
 <summary><strong>Technical overview</strong></summary>
 
