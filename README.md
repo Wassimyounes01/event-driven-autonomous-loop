@@ -6,10 +6,29 @@
 
 <h1 align="center">🔁 Event-Driven Autonomous Loop</h1>
 
+Keep a small queue of jobs moving one at a time. Finishing a job tells the driver to look for the next one, so you can avoid repeatedly checking an idle queue.
+
+## What starts the next job?
+
+The demo queues a code change, an integration test task and a documentation update. Each simulated completion starts the next step. After the third, the driver checks for more work and returns `stop` because the queue is empty.
+
+- **Sequence release work** — Queue the checks and documentation updates for a release. Each task gets a stable ID so the driver can recognize work already in progress.
+- **Recover after a restart** — Read the saved queue before launching a worker. If a job is still marked as active, `wait` helps avoid a duplicate launch.
+
+> [!TIP]
+> Run `node examples/demo.cjs` and follow each `launch` through its completion event to the final `stop`.
+
+The demo simulates completion immediately. In your app, the worker must report completion and your integration must wake the driver again.
+
+<details>
+<summary><strong>Technical overview</strong></summary>
+
 <p align="center">
   <b>A starter kit that keeps an AI coding agent working — waking itself the moment each task finishes to pick up the next.</b><br>
   <sub>Event-driven continuation for autonomous agent sessions: a durable work queue, a completion-triggered wake, and a stop-hook that continues instead of stalling. Built for long-horizon, big-risk/big-reward work that shouldn't pause between steps.</sub>
 </p>
+
+</details>
 
 <p align="center">
 <img src="https://img.shields.io/badge/license-MIT-8B7DF0" alt="MIT">
